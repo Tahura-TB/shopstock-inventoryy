@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopStock - Small Shop Inventory Manager</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+  .box { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+  h1 { text-align: center; color: #1f6f43; }
+  input { padding: 10px; margin: 5px; border: 1px solid #ccc; border-radius: 5px; }
+  button { padding: 10px 14px; border: none; border-radius: 5px; cursor: pointer; }
+  .add { background: #1f6f43; color: white; }
+  .sell { background: #f0ad4e; }
+  .del { background: #d9534f; color: white; }
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+  th { background: #eaf5ee; }
+  .low { color: red; font-weight: bold; }
+  #total { font-size: 18px; font-weight: bold; margin-top: 15px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>ShopStock</h1>
+  <p style="text-align:center;">Small Shop Inventory Manager</p>
+
+  <input id="name" placeholder="Product name">
+  <input id="price" type="number" placeholder="Price">
+  <input id="qty" type="number" placeholder="Quantity">
+  <button class="add" onclick="addProduct()">Add Product</button>
+
+  <p id="total"></p>
+
+  <table>
+    <tr><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr>
+    <tbody id="list"></tbody>
+  </table>
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [
+  {name: "Rice 1kg", price: 60, qty: 20},
+  {name: "Sugar 1kg", price: 45, qty: 4},
+  {name: "Tea Powder", price: 120, qty: 10}
+];
+
+function save() {
+  localStorage.setItem("products", JSON.stringify(products));
+}
+
+function show() {
+  let html = "";
+  let totalValue = 0;
+  products.forEach(function(p, i) {
+    totalValue += p.price * p.qty;
+    let stockText = p.qty < 5 ? '<span class="low">' + p.qty + ' (Low Stock)</span>' : p.qty;
+    html += "<tr><td>" + p.name + "</td><td>Rs " + p.price + "</td><td>" + stockText + "</td>" +
+      "<td><button class='sell' onclick='sell(" + i + ")'>Sell 1</button> " +
+      "<button class='del' onclick='removeProduct(" + i + ")'>Delete</button></td></tr>";
+  });
+  document.getElementById("list").innerHTML = html;
+  document.getElementById("total").innerText = "Total Stock Value: Rs " + totalValue;
+  save();
+}
+
+function addProduct() {
+  let name = document.getElementById("name").value;
+  let price = Number(document.getElementById("price").value);
+  let qty = Number(document.getElementById("qty").value);
+  if (name == "" || price <= 0 || qty <= 0) { alert("Please fill all details"); return; }
+  products.push({name: name, price: price, qty: qty});
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("qty").value = "";
+  show();
+}
+
+function sell(i) {
+  if (products[i].qty > 0) products[i].qty--;
+  show();
+}
+
+function removeProduct(i) {
+  products.splice(i, 1);
+  show();
+}
+
+show();
+</script>
+</body>
+</html>
